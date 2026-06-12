@@ -1,0 +1,47 @@
+/* I want to clean up the UI so it can look better */
+/* i also want to include the keyboard and add a bunch of quality of life updates */
+
+
+.board {
+  display: flex;
+  flex-direction: column; /* stack rows vertically */
+  gap: 5px;
+  align-items: center;
+}
+
+.row {
+  display: flex;
+  flex-direction: row; /* lay cells out horizontally */
+  gap: 5px;
+}
+
+.cell {
+  width: 50px;
+  height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #888;
+  font-size: 24px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+/* color states */
+.cell.green {
+  background-color: #6aaa64;
+  color: white;
+  border-color: #6aaa64;
+}
+
+.cell.yellow {
+  background-color: #c9b458;
+  color: white;
+  border-color: #c9b458;
+}
+
+.cell.gray {
+  background-color: #787c7e;
+  color: white;
+  border-color: #787c7e;
+}

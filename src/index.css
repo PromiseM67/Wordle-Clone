@@ -1,0 +1,558 @@
+:root {
+  --text: #4b5563;
+  --text-h: #111827;
+  --bg: #f9fafb;
+  --border: #e5e7eb;
+  --accent: #538d4e;
+  --shadow: rgba(0, 0, 0, 0.1) 0 10px 15px -3px, rgba(0, 0, 0, 0.05) 0 4px 6px -2px;
+
+  --sans: 'Outfit', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --heading: 'Outfit', system-ui, 'Segoe UI', Roboto, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+
+  font: 16px/150% var(--sans);
+  color-scheme: light dark;
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100svh;
+
+  /* Wordle Color Tokens */
+  --tile-border-empty: #d3d6da;
+  --tile-border-active: #878a8c;
+  --tile-bg-empty: transparent;
+  --tile-color: #1a1a1b;
+
+  --key-bg: #e2e8f0;
+  --key-color: #0f172a;
+  --key-bg-correct: #6aaa64;
+  --key-bg-present: #c9b458;
+  --key-bg-absent: #787c7e;
+  --key-text-color: #ffffff;
+
+  --color-correct: #6aaa64;
+  --color-present: #c9b458;
+  --color-absent: #787c7e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --text: #d1d5db;
+    --text-h: #f9fafb;
+    --bg: #121213;
+    --border: #2f2f30;
+    --accent: #538d4e;
+    --shadow: rgba(0, 0, 0, 0.5) 0 10px 20px -3px, rgba(0, 0, 0, 0.3) 0 4px 10px -2px;
+
+    /* Wordle Color Tokens Dark Mode */
+    --tile-border-empty: #3a3a3c;
+    --tile-border-active: #565758;
+    --tile-color: #ffffff;
+
+    --key-bg: #818384;
+    --key-color: #ffffff;
+    --key-bg-correct: #538d4e;
+    --key-bg-present: #b59f3b;
+    --key-bg-absent: #3a3a3c;
+    --key-text-color: #ffffff;
+
+    --color-correct: #538d4e;
+    --color-present: #b59f3b;
+    --color-absent: #3a3a3c;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+}
+
+/* App Container */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  max-width: 500px;
+  margin: 0 auto;
+  padding: 0 8px;
+  box-sizing: border-box;
+  justify-content: space-between;
+}
+
+/* Header */
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  margin-bottom: 10px;
+}
+
+.game-title {
+  font-family: var(--heading);
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin: 0;
+  color: var(--text-h);
+  background: linear-gradient(135deg, var(--text-h) 30%, var(--accent) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.header-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-h);
+  transition: all 0.2s ease;
+}
+
+.icon-btn:hover {
+  background-color: var(--border);
+  transform: translateY(-1px);
+}
+
+.icon-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+/* Wordle Board Grid */
+.board-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+  padding: 10px 0;
+}
+
+.board {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: 5px;
+  width: 100%;
+  max-width: 330px;
+  aspect-ratio: 5 / 6;
+  box-sizing: border-box;
+}
+
+.board-row {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+}
+
+.board-row.shake {
+  animation: shake 0.5s ease-in-out;
+}
+
+/* Letter Tiles */
+.tile {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border: 2px solid var(--tile-border-empty);
+  background-color: var(--tile-bg-empty);
+  color: var(--tile-color);
+  font-size: 28px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  user-select: none;
+  border-radius: 4px;
+  box-sizing: border-box;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.tile.active {
+  border-color: var(--tile-border-active);
+}
+
+.tile.pop {
+  animation: pop 0.1s ease-in-out;
+}
+
+.tile.correct {
+  background-color: var(--color-correct) !important;
+  border-color: var(--color-correct) !important;
+  color: #ffffff;
+}
+
+.tile.present {
+  background-color: var(--color-present) !important;
+  border-color: var(--color-present) !important;
+  color: #ffffff;
+}
+
+.tile.absent {
+  background-color: var(--color-absent) !important;
+  border-color: var(--color-absent) !important;
+  color: #ffffff;
+}
+
+.tile.flipped {
+  animation: flip 0.5s ease-in-out forwards;
+}
+
+/* Virtual Keyboard */
+.keyboard {
+  width: 100%;
+  margin: 15px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.keyboard-row {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  gap: 6px;
+}
+
+.key-btn {
+  background-color: var(--key-bg);
+  color: var(--key-color);
+  border: 0;
+  margin: 0;
+  height: 58px;
+  border-radius: 4px;
+  cursor: pointer;
+  user-select: none;
+  flex: 1;
+  font-weight: 700;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, transform 0.05s active;
+}
+
+.key-btn:hover {
+  filter: brightness(0.9);
+}
+
+.key-btn:active {
+  transform: scale(0.95);
+}
+
+.key-btn.wide {
+  flex: 1.5;
+  font-size: 12px;
+}
+
+.key-btn.correct {
+  background-color: var(--key-bg-correct);
+  color: var(--key-text-color);
+}
+
+.key-btn.present {
+  background-color: var(--key-bg-present);
+  color: var(--key-text-color);
+}
+
+.key-btn.absent {
+  background-color: var(--key-bg-absent);
+  color: var(--key-text-color);
+}
+
+/* Toast Notifications */
+.toasts-container {
+  position: fixed;
+  top: 10%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.toast {
+  background-color: var(--text-h);
+  color: var(--bg);
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 14px;
+  box-shadow: var(--shadow);
+  opacity: 0.95;
+  animation: fadeInOut 2s ease-in-out forwards;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Modal Styling */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-content {
+  background-color: var(--bg);
+  color: var(--text-h);
+  padding: 24px;
+  border-radius: 16px;
+  max-width: 420px;
+  width: 100%;
+  box-sizing: border-box;
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border);
+  position: relative;
+  text-align: center;
+  animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.modal-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: var(--text);
+  padding: 4px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s;
+}
+
+.modal-close:hover {
+  background-color: var(--border);
+}
+
+.modal-close svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.modal-title {
+  margin: 0 0 16px 0;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+/* Help Modal Instruction Details */
+.help-instruction {
+  text-align: left;
+  margin-bottom: 20px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.example-row {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.example-tile {
+  width: 40px;
+  height: 40px;
+  font-size: 20px;
+  font-weight: 700;
+  border: 2px solid var(--tile-border-empty);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-transform: uppercase;
+  border-radius: 4px;
+}
+
+/* Stats Modal details */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.stat-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.stat-number {
+  font-size: 28px;
+  font-weight: 800;
+  color: var(--accent);
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--text);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.dist-container {
+  text-align: left;
+  margin: 20px 0;
+}
+
+.dist-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.dist-bar-row {
+  display: flex;
+  align-items: center;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.dist-number {
+  width: 15px;
+  margin-right: 8px;
+}
+
+.dist-bar {
+  background-color: var(--color-absent);
+  color: #ffffff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  min-width: 20px;
+  box-sizing: border-box;
+  text-align: right;
+  transition: width 0.5s ease-out;
+}
+
+.dist-bar.highlight {
+  background-color: var(--color-correct);
+}
+
+.play-again-btn {
+  background-color: var(--accent);
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 24px;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-top: 15px;
+  width: 100%;
+}
+
+.play-again-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.play-again-btn:active {
+  transform: translateY(1px);
+}
+
+/* Animations */
+@keyframes pop {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.5;
+  }
+  40% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1.0);
+    opacity: 1;
+  }
+}
+
+@keyframes flip {
+  0% {
+    transform: rotateX(0deg);
+  }
+  45% {
+    transform: rotateX(90deg);
+    background-color: transparent;
+    border-color: var(--tile-border-empty);
+  }
+  55% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  15%, 45%, 75% { transform: translateX(-6px); }
+  30%, 60%, 90% { transform: translateX(6px); }
+}
+
+@keyframes fadeInOut {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+  15%, 85% {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -20px);
+  }
+}
+
+@keyframes modalPop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Utility layout styles */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
